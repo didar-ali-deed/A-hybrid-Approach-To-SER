@@ -1,98 +1,80 @@
 # Speech Emotion Recognition with Wav2Vec2 and a Transformer Classifier
 
-An experimental **Speech Emotion Recognition (SER)** pipeline that combines pretrained Wav2Vec2 speech representations with a Transformer-based emotion classifier. The workflow brings together several emotion-labelled speech datasets, prepares audio-derived features, trains a classifier, and evaluates its predictions.
+An experimental **speech emotion recognition (SER)** project combining Wav2Vec2 audio representations with a PyTorch Transformer classifier. The repository includes scripts and generated artifacts for preparing audio metadata, extracting features, training, and evaluating a model.
 
-## Overview
-
-The project is organized as a multi-stage machine-learning workflow:
-
-1. Prepare and combine emotion-labelled audio data.
-2. Standardize and split the data for model development.
-3. Extract speech representations using Wav2Vec2.
-4. Train a Transformer-based classifier on the extracted features.
-5. Evaluate predictions using classification metrics and a confusion matrix.
+This is a research/learning project. Emotion labels are subjective annotations and model outputs should not be treated as reliable assessments of a speaker's internal state.
 
 ## Datasets
 
-The README workflow references these public datasets:
+The preprocessing script expects these datasets to be downloaded separately and placed in the corresponding directories:
 
-- **RAVDESS** — Ryerson Audio-Visual Database of Emotional Speech and Song.
-- **CREMA-D** — Crowd-sourced Emotional Multimodal Actors Dataset.
-- **TESS** — Toronto Emotional Speech Set.
-- **SAVEE** — Surrey Audio-Visual Expressed Emotion.
+- RAVDESS
+- CREMA-D
+- TESS
+- SAVEE
 
-Dataset access and licensing conditions are governed by their respective providers. Download the datasets separately and follow their terms.
+The expected paths are configured near the top of `scripts/preprocess.py`. Review those constants and adjust them to your local dataset locations before running the pipeline. Follow each dataset provider's licensing and access terms.
 
-## Recognized emotion classes
+## Pipeline
 
-The configured label set contains:
+The scripts actually present in `scripts/` are:
 
-- Neutral
-- Calm
-- Happy
-- Sad
-- Angry
-- Fear
-- Disgust
-- Surprise
+| Script | Purpose |
+| --- | --- |
+| `preprocess.py` | Reads dataset audio folder structures and writes combined emotion/path metadata. |
+| `wav2vec_feature_extraction.py` | Extracts Wav2Vec2 representations from the preprocessed audio paths. |
+| `train_emotion_classifier.py` | Trains the Transformer classifier and evaluates the test split, including a confusion matrix. |
+| `train_emotion_classifier_transformer_based.py` | An additional Transformer training implementation. |
 
-Actual class availability depends on the records retained during preprocessing.
-
-## Model workflow
-
-Wav2Vec2 is used to produce contextual speech representations. The downstream classifier learns to map those representations to emotion labels. The project evaluates the classifier with accuracy, precision, recall, F1-score, and a confusion matrix.
-
-These metrics describe performance on the evaluation split used by the project; they should not be interpreted as evidence of reliable emotion detection in every language, speaker group, recording condition, or real-world setting.
+The repository does **not** currently contain the `extract_features.py` or `evaluate_model.py` filenames used in some earlier documentation.
 
 ## Requirements
 
-- Python 3.7 or newer (as stated by the original project setup; newer compatible environments may be preferable).
+The scripts use Python packages including:
+
 - PyTorch
 - Transformers
 - Librosa
-- pandas
+- Pandas
 - scikit-learn
-- seaborn
-- matplotlib
+- Matplotlib
+- Seaborn
 - tqdm
 
-Install the listed packages:
+Install the main dependencies:
 
 ```bash
-python -m pip install transformers librosa torch pandas scikit-learn seaborn matplotlib tqdm
+python -m pip install torch transformers librosa pandas scikit-learn matplotlib seaborn tqdm
 ```
 
-## Run the pipeline
+Use a Python/PyTorch combination compatible with your operating system and hardware. GPU acceleration is optional but may substantially reduce feature-extraction and training time.
 
-Run commands from the repository root, in order:
+## Run the available pipeline
+
+The scripts use paths relative to the **current working directory**. Run them from the `scripts/` directory so their `../` paths resolve to the repository root:
 
 ```bash
-python scripts/preprocess_data.py
-python scripts/extract_features.py
-python scripts/train_emotion_classifier.py
-python scripts/evaluate_model.py
+cd scripts
+python preprocess.py
+python wav2vec_feature_extraction.py
+python train_emotion_classifier.py
 ```
 
-The scripts expect the project data and output directories to be available in the layout used by the code. Check each script's configured input paths before running if your dataset files are stored elsewhere.
+The preprocessing script writes `Preprocessed Data/combined_emotions.csv`. Feature extraction writes the Wav2Vec2 feature CSV under `Extracted Features/`. The training script reads that feature file and writes model/log/result artifacts to the repository's output directories.
 
-The project README describes generated artifacts such as combined preprocessed data, Wav2Vec2 feature files, model weights, training logs, and evaluation plots. These files are produced by the workflow and may not exist in a fresh clone.
+Before running, verify that the folder names and dataset paths in the scripts match your local setup. The datasets themselves are not bundled with this repository.
 
-## Repository areas
+## Existing artifacts
 
-- `scripts/` — preprocessing, feature extraction, training, and evaluation scripts.
-- `Preprocessed Data/` — combined/cleaned dataset outputs.
-- `Extracted Features/` — Wav2Vec2 feature outputs.
-- `Models/` — trained classifier artifacts.
-- `Results/` — evaluation plots and metrics.
-- `Logs/` — training logs.
+The repository contains previously generated files under `Preprocessed Data/`, `Extracted Features/`, `models/`, `logs/`, and `results/`. These are historical artifacts and are not proof that the workflow will reproduce the same results on a fresh machine.
 
 ## Limitations
 
-- Dataset quality, label balance, speaker overlap, and recording conditions affect results.
-- Emotion labels are subjective annotations, not objective measurements of a person's internal state.
-- Performance on the listed datasets does not establish clinical, employment, or other high-stakes suitability.
-- Reproduce the data split and evaluation protocol before comparing metrics with other studies.
+- Dataset labels and class balance affect the model's reported metrics.
+- Speaker overlap or recording-source differences can inflate evaluation results if splits are not designed carefully.
+- Performance on these datasets does not establish generalization to arbitrary speakers, languages, microphones, or real-world environments.
+- Do not use the model for clinical, employment, disciplinary, or other high-stakes decisions.
 
-## Research and responsible use
+## Research use
 
-Use the model for experimentation and research. Do not use predictions as a definitive assessment of a speaker's mental state or intent.
+Use the project for experimentation with speech representations and downstream classification. Report the dataset versions, split strategy, preprocessing, and evaluation metrics when presenting results.
